@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Sticky Notes To-Do</title>
+    <style>
+        body {
+            background: #121212;
+            font-family: Arial;
+            color: white;
+            padding: 20px;
+        }
+
+        h2 {
+            text-align: center;
+        }
+
+        .input-box {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        input {
+            padding: 8px;
+            width: 200px;
+            background: #222;
+            color: white;
+            border: none;
+        }
+
+        button {
+            padding: 8px;
+            background: #ffeb3b;
+            border: none;
+            cursor: pointer;
+        }
+
+        .notes {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .note {
+            background: #ffeb3b;
+            color: #000;
+            width: 150px;
+            min-height: 120px;
+            padding: 10px;
+            border-radius: 6px;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .note.done {
+            background: #9e9e9e;
+            text-decoration: line-through;
+        }
+
+        .delete {
+            position: absolute;
+            top: 5px;
+            right: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<h2>🗒️ Sticky Notes To-Do</h2>
+
+<div class="input-box">
+    <input id="task" placeholder="Write a task">
+    <button onclick="addNote()">Add</button>
+</div>
+
+<div class="notes" id="notes"></div>
+
+<script>
+    let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+    let notes = document.getElementById("notes");
+
+    function render() {
+        notes.innerHTML = "";
+        tasks.forEach((t, i) => {
+            notes.innerHTML += `
+            <div class="note ${t.done ? 'done' : ''}" onclick="toggle(${i})">
+                <span class="delete" onclick="del(${i}); event.stopPropagation()">✖</span>
+                ${t.text}
+            </div>`;
+        });
+        localStorage.setItem("tasks", JSON.stringify(tasks));
+    }
+
+    function addNote() {
+        let text = document.getElementById("task").value.trim();
+        if (text) tasks.push({ text, done: false });
+        document.getElementById("task").value = "";
+        render();
+    }
+
+    function toggle(i) {
+        tasks[i].done = !tasks[i].done;
+        render();
+    }
+
+    function del(i) {
+        tasks.splice(i, 1);
+        render();
+    }
+
+    render();
+</script>
+
+</body>
+</html>
